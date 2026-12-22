@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZOMBIEKANAPA // XENO-HELM</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Sci-Fi & Technical Monospace Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            void: '#000000',
+            xeno: '#00D4FF',
+            cyanGlow: '#00FFFF',
+          },
+          fontFamily: {
+            display: ['"Orbitron"', 'sans-serif'],
+            mono: ['"Share Tech Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg: #000000;
+      --blue: #00D4FF;
+      --blue-glow: rgba(0, 212, 255, 0.55);
+      --blue-dim: rgba(0, 212, 255, 0.14);
+      --grid-line: rgba(0, 212, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background-color: var(--bg);
+      color: var(--blue);
+      font-family: 'Share Tech Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      text-transform: uppercase;
+    }
+
+    /* ── 20% Reference: Edge-concentrated grid lines (adapted to glowing blue) ── */
+    .xeno-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0 2.2vh,
+          var(--grid-line) 2.2vh 2.35vh,
+          transparent 2.35vh 11vh
+        ),
+        repeating-linear-gradient(
+          to right,
+          transparent 0 2.2vw,
+          var(--grid-line) 2.2vw 2.4vw,
+          transparent 2.4vw 13vw
+        ),
+        repeating-linear-gradient(
+          to right,
+          transparent calc(100% - 13vw) calc(100% - 2.4vw),
+          var(--grid-line) calc(100% - 2.4vw) calc(100% - 2.2vw),
+          transparent calc(100% - 2.2vw) 100%
+        );
+      opacity: 0.9;
+    }
+
+    /* ── Bottom Layer: Giant 5% opacity ZOMB_LOGO_3 watermark ── */
+    .zomb-bg-logo {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.05;
+      overflow: hidden;
+    }
+
+    /* ── 20% Reference: Giant subtle background watermark title ── */
+    .bg-watermark {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 1;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.8rem, 11vw, 9.5rem);
+      font-weight: 900;
+      letter-spacing: 0.25em;
+      color: rgba(0, 212, 255, 0.04);
+      text-shadow: 0 0 40px rgba(0, 212, 255, 0.08);
+      user-select: none;
+    }
+
+    /* Live Cockpit Radar Canvas */
+    #helm-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Glowing Blue Utility Classes */
+    .glow-text {
+      text-shadow: 0 0 8px rgba(0, 212, 255, 0.75), 0 0 18px rgba(0, 212, 255, 0.35);
+    }
+
+    .glow-border {
+      border: 1px solid rgba(0, 212, 255, 0.45);
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.14), inset 0 0 12px rgba(0, 212, 255, 0.06);
+    }
+
+    /* Angled Alien Console Panel */
+    .alien-panel {
+      background: rgba(0, 8, 16, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(0, 212, 255, 0.4);
+      box-shadow: 0 0 22px rgba(0, 212, 255, 0.12), inset 0 0 18px rgba(0, 212, 255, 0.05);
+      clip-path: polygon(
+        18px 0%, calc(100% - 18px) 0%,
+        100% 18px, 100% calc(100% - 18px),
+        calc(100% - 18px) 100%, 18px 100%,
+        0% calc(100% - 18px), 0% 18px
+      );
+    }
+
+    /* ── 20% Reference: Floating frosted capsule nav, reimagined as a glowing helm selector ── */
+    .helm-nav {
+      background: rgba(0, 10, 20, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(0, 212, 255, 0.38);
+      border-radius: 9999px;
+      box-shadow: 0 0 20px rgba(0, 212, 255, 0.18), inset 0 0 10px rgba(0, 212, 255, 0.08);
+    }
+
+    .nav-node {
+      transition: all 0.25s ease;
+      border-radius: 9999px;
+      color: rgba(0, 212, 255, 0.75);
+    }
+    .nav-node:hover {
+      color: #FFFFFF;
+      text-shadow: 0 0 10px #00FFFF, 0 0 20px #00D4FF;
+    }
+    .nav-node.active {
+      background: rgba(0, 212, 255, 0.18);
+      color: #FFFFFF;
+      border: 1px solid rgba(0, 212, 255, 0.75);
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.45);
+      text-shadow: 0 0 8px #00FFFF;
+    }
+
+    /* Alien Link Module Cards */
+    .xeno-card {
+      background: rgba(0, 12, 24, 0.65);
+      border: 1px solid rgba(0, 212, 255, 0.3);
+      clip-path: polygon(
+        10px 0%, 100% 0%,
+        100% calc(100% - 10px), calc(100% - 10px) 100%,
+        0% 100%, 0% 10px
+      );
+      transition: all 0.2s ease;
+    }
+    .xeno-card:hover {
+      background: rgba(0, 212, 255, 0.14);
+      border-color: #00FFFF;
+      box-shadow: 0 0 18px rgba(0, 255, 255, 0.35), inset 0 0 10px rgba(0, 255, 255, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+      animation: xenoBoot 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes xenoBoot {
+      from { opacity: 0; transform: scale(0.98) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Slow Orbital Rotations */
+    @keyframes spinCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes spinCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    .spin-cw { animation: spinCW 28s linear infinite; transform-origin: center; }
+    .spin-ccw { animation: spinCCW 19s linear infinite; transform-origin: center; }
+    .glyph-pulse { animation: glyphPulse 3.6s ease-in-out infinite; }
+    @keyframes glyphPulse {
+      0%, 100% { opacity: 0.45; filter: drop-shadow(0 0 4px rgba(0, 212, 255, 0.35)); }
+      50% { opacity: 1; filter: drop-shadow(0 0 10px rgba(0, 255, 255, 0.9)); }
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #000000; }
+    ::-webkit-scrollbar-thumb { background: #00D4FF; box-shadow: 0 0 8px #00D4FF; }
+  </style>
+</head>
+<body class="flex flex-col justify-between relative selection:bg-xeno selection:text-void">
+
+  <!-- 20% Reference: Atmospheric edge grid -->
+  <div class="xeno-grid"></div>
+
+  <!-- Bottom Layer: Giant 5% Opacity ZOMB_LOGO_3 Background Watermark -->
+  <div class="zomb-bg-logo" aria-hidden="true">
+    <svg class="w-[min(92vw,92vh)] h-[min(92vw,92vh)]" viewBox="0 0 100 112" fill="none">
+      <!-- Head Silhouette -->
+      <path d="M29,24 C29,12 40,8 42,8 L42,18 L58,18 L58,8 C60,8 71,12 71,24 L71,44 C76,43 79,48 77,55 C75,60 72,62 71,62 L71,80 C71,94 60,102 50,102 C40,102 29,94 29,80 L29,62 C28,62 25,60 23,55 C21,48 24,43 29,44 Z"
+            fill="rgba(0, 212, 255, 0.35)" stroke="#00FFFF" stroke-width="1.6" />
+      <!-- Mohawk Halftone Dots -->
+      <g fill="#00FFFF">
+        <circle cx="36" cy="14" r="1.4" /><circle cx="40" cy="12" r="1.2" />
+        <circle cx="34" cy="18" r="1.4" /><circle cx="38" cy="17" r="1.4" />
+        <circle cx="64" cy="14" r="1.4" /><circle cx="60" cy="12" r="1.2" />
+        <circle cx="66" cy="18" r="1.4" /><circle cx="62" cy="17" r="1.4" />
+        <circle cx="46" cy="21" r="1.1" /><circle cx="50" cy="21" r="1.1" /><circle cx="54" cy="21" r="1.1" />
+      </g>
+      <!-- Signature Eyebrows -->
+      <path d="M33,37 Q39,31 45,33" stroke="#00FFFF" stroke-width="2.4" stroke-linecap="round" fill="none" />
+      <path d="M58,34 Q63,36 66,33" stroke="#00D4FF" stroke-width="1.6" stroke-linecap="round" fill="none" />
+      <!-- Dark Visor Sunglasses -->
+      <rect x="30" y="42" width="18" height="17" rx="4" fill="#000000" stroke="#00FFFF" stroke-width="1.8" />
+      <rect x="52" y="42" width="18" height="17" rx="4" fill="#000000" stroke="#00FFFF" stroke-width="1.8" />
+      <line x1="48" y1="45" x2="52" y2="45" stroke="#00FFFF" stroke-width="2.2" />
+      <line x1="25" y1="45" x2="30" y2="45" stroke="#00FFFF" stroke-width="1.6" />
+      <line x1="70" y1="45" x2="75" y2="45" stroke="#00FFFF" stroke-width="1.6" />
+      <!-- Nose & Smirk -->
+      <path d="M47,62 Q50,72 53,62" stroke="#00FFFF" stroke-width="1.6" stroke-linecap="round" fill="none" />
+      <path d="M55,82 Q63,79 63,70" stroke="#00FFFF" stroke-width="1.6" stroke-linecap="round" fill="none" />
+      <circle cx="50" cy="85" r="1.2" fill="#00FFFF" />
+      <!-- Beard Halftone Stipple -->
+      <g fill="#00D4FF">
+        <circle cx="32" cy="68" r="1.3" /><circle cx="36" cy="70" r="1.2" /><circle cx="32" cy="74" r="1.3" />
+        <circle cx="36" cy="76" r="1.2" /><circle cx="33" cy="80" r="1.3" /><circle cx="37" cy="82" r="1.2" />
+        <circle cx="68" cy="68" r="1.3" /><circle cx="64" cy="70" r="1.2" /><circle cx="68" cy="74" r="1.3" />
+        <circle cx="64" cy="76" r="1.2" /><circle cx="67" cy="80" r="1.3" /><circle cx="63" cy="82" r="1.2" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- 20% Reference: Giant subtle background title -->
+  <div class="bg-watermark">ZOMBIEKANAPA</div>
+
+  <!-- Live Spaceship Helm Reticle & Orbital Telemetry Canvas -->
+  <canvas id="helm-canvas"></canvas>
+
+  <!-- Main Interface Container -->
+  <div class="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 md:px-10 py-6 md:py-10 flex-grow flex flex-col justify-between">
+
+    <!-- Top Cockpit Telemetry Header -->
+    <header class="flex flex-col md:flex-row items-center justify-between gap-4 mb-6">
+        <!-- Left Vector Telemetry -->
+      <div class="flex items-center gap-3 text-[11px] tracking-[0.22em]">
+        <div class="w-2.5 h-2.5 rounded-full bg-xeno shadow-[0_0_12px_#00D4FF] animate-pulse"></div>
+        <!-- Custom Alien Emblem Pictogram -->
+        <svg class="w-8 h-8 glyph-pulse hidden sm:block" viewBox="0 0 40 40" fill="none" stroke="#00D4FF" stroke-width="1.3">
+          <polygon points="20,3 35,12 35,28 20,37 5,28 5,12" stroke-opacity="0.7" />
+          <circle cx="20" cy="20" r="6" stroke="#00FFFF" />
+          <path d="M20 3 L20 14 M20 26 L20 37 M5 12 L15 17 M25 23 L35 28 M35 12 L25 17 M15 23 L5 28" stroke-opacity="0.55" />
+          <circle cx="20" cy="20" r="1.8" fill="#00FFFF" />
+        </svg>
+        <div>
+          <div class="font-display font-bold text-sm sm:text-base glow-text tracking-[0.25em]">
+            XENO-HELM // ZK-09
+          </div>
+          <div class="text-[10px] opacity-70">NEURAL STEERING INTERFACE ACTIVE</div>
+        </div>
+      </div>
+
+      <!-- Center Floating Pill Nav (20% Reference: frosted capsule nav) -->
+      <nav class="helm-nav px-2 py-1.5 flex items-center gap-1 sm:gap-2" aria-label="Spaceship Navigation">
+        <button data-tab="who" class="tab-btn nav-node active px-5 py-2 text-xs sm:text-sm font-display font-bold tracking-[0.22em] cursor-pointer">
+          WHO
+        </button>
+        <button data-tab="what" class="tab-btn nav-node px-5 py-2 text-xs sm:text-sm font-display font-bold tracking-[0.22em] cursor-pointer">
+          WHAT
+        </button>
+        <button data-tab="where" class="tab-btn nav-node px-5 py-2 text-xs sm:text-sm font-display font-bold tracking-[0.22em] cursor-pointer">
+          WHERE
+        </button>
+      </nav>
+
+      <!-- Right Pitch/Yaw Readout -->
+      <div class="hidden md:flex items-center gap-4 text-[10px] tracking-[0.2em] text-right opacity-80">
+        <!-- 8-Bit Kraftwerk / Amiga SAY Vocoder Toggle -->
+        <button id="tts-toggle-btn" class="px-3 py-1.5 border border-xeno/60 bg-xeno/10 hover:bg-xeno hover:text-void text-[10px] tracking-[0.2em] font-bold transition cursor-pointer whitespace-nowrap">
+          [▶] TTS.VOCODER
+        </button>
+        <div>
+          <div id="helm-yaw">YAW: 000.0°</div>
+          <div id="helm-pitch">PCH: 000.0°</div>
+          <div id="helm-warp">THRUST: NOMINAL</div>
+        </div>
+        <svg class="w-10 h-10" viewBox="0 0 60 60" fill="none" stroke="#00D4FF" stroke-width="1.2">
+          <circle cx="30" cy="30" r="24" stroke-opacity="0.4" stroke-dasharray="4 4" class="spin-cw" />
+          <circle cx="30" cy="30" r="14" stroke-opacity="0.8" />
+          <line x1="30" y1="2" x2="30" y2="58" stroke-opacity="0.4" />
+          <line x1="2" y1="30" x2="58" y2="30" stroke-opacity="0.4" />
+          <circle cx="30" cy="30" r="2.5" fill="#00FFFF" />
+        </svg>
+      </div>
+    </header>
+
+    <!-- Main Console Deck -->
+    <main class="flex-grow flex items-center justify-center my-4">
+      <div class="w-full">
+
+        <!-- ── TAB 01: WHO (Biometric Steering Core Placeholder) ── -->
+        <section id="tab-who" class="tab-panel active">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+
+            <!-- Left Orbital Steering Ring -->
+            <div class="lg:col-span-5 alien-panel p-6 flex flex-col items-center justify-center min-h-[300px] relative">
+              <div class="w-full flex justify-between text-[10px] tracking-[0.22em] opacity-70 mb-2">
+                <span>CORE.RETICLE</span>
+                <span>[LOCK: ON]</span>
+              </div>
+
+              <svg class="w-52 h-52 sm:w-60 sm:h-60 my-2" viewBox="0 0 220 220" fill="none" stroke="#00D4FF">
+                <!-- Outer Segmented Ring -->
+                <circle cx="110" cy="110" r="96" stroke-width="1" stroke-dasharray="24 10 6 10" stroke-opacity="0.65" class="spin-cw" />
+                <!-- Inner Alien Glyph Ring -->
+                <circle cx="110" cy="110" r="72" stroke-width="1.5" stroke-dasharray="40 16" stroke-opacity="0.9" class="spin-ccw" />
+                <!-- Curved Steering Arcs -->
+                <path d="M 50 110 A 60 60 0 0 1 110 50" stroke-width="2" stroke="#00FFFF" />
+                <path d="M 170 110 A 60 60 0 0 1 110 170" stroke-width="2" stroke="#00FFFF" />
+                <!-- Diamond Core -->
+                <polygon points="110,78 142,110 110,142 78,110" stroke-width="1.2" stroke-opacity="0.45" />
+                <!-- Stylized Xeno-Blue Vector Conversion of ZOMB_LOGO_3.png (Enlarged) -->
+                <g class="glyph-pulse" transform="translate(110,110) scale(1.42) translate(-50,-55)">
+                  <!-- Head Silhouette -->
+                  <path d="M29,24 C29,12 40,8 42,8 L42,18 L58,18 L58,8 C60,8 71,12 71,24 L71,44 C76,43 79,48 77,55 C75,60 72,62 71,62 L71,80 C71,94 60,102 50,102 C40,102 29,94 29,80 L29,62 C28,62 25,60 23,55 C21,48 24,43 29,44 Z"
+                        fill="rgba(0, 212, 255, 0.14)" stroke="#00FFFF" stroke-width="1.8" />
+                  <!-- Mohawk Halftone Dots -->
+                  <g fill="#00FFFF" opacity="0.85">
+                    <circle cx="36" cy="14" r="1.4" /><circle cx="40" cy="12" r="1.2" />
+                    <circle cx="34" cy="18" r="1.4" /><circle cx="38" cy="17" r="1.4" />
+                    <circle cx="64" cy="14" r="1.4" /><circle cx="60" cy="12" r="1.2" />
+                    <circle cx="66" cy="18" r="1.4" /><circle cx="62" cy="17" r="1.4" />
+                    <circle cx="46" cy="21" r="1.1" /><circle cx="50" cy="21" r="1.1" /><circle cx="54" cy="21" r="1.1" />
+                  </g>
+                  <!-- Signature Eyebrows -->
+                  <path d="M33,37 Q39,31 45,33" stroke="#00FFFF" stroke-width="2.4" stroke-linecap="round" fill="none" />
+                  <path d="M58,34 Q63,36 66,33" stroke="#00D4FF" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                  <!-- Dark Visor Sunglasses -->
+                  <rect x="30" y="42" width="18" height="17" rx="4" fill="#000814" stroke="#00FFFF" stroke-width="1.8" />
+                  <rect x="52" y="42" width="18" height="17" rx="4" fill="#000814" stroke="#00FFFF" stroke-width="1.8" />
+                  <line x1="48" y1="45" x2="52" y2="45" stroke="#00FFFF" stroke-width="2.2" />
+                  <line x1="25" y1="45" x2="30" y2="45" stroke="#00FFFF" stroke-width="1.6" />
+                  <line x1="70" y1="45" x2="75" y2="45" stroke="#00FFFF" stroke-width="1.6" />
+                  <!-- Nose & Smirk -->
+                  <path d="M47,62 Q50,72 53,62" stroke="#00FFFF" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                  <path d="M55,82 Q63,79 63,70" stroke="#00FFFF" stroke-width="1.6" stroke-linecap="round" fill="none" />
+                  <circle cx="50" cy="85" r="1.2" fill="#00FFFF" />
+                  <!-- Beard Halftone Stipple -->
+                  <g fill="#00D4FF" opacity="0.75">
+                    <circle cx="32" cy="68" r="1.3" /><circle cx="36" cy="70" r="1.2" /><circle cx="32" cy="74" r="1.3" />
+                    <circle cx="36" cy="76" r="1.2" /><circle cx="33" cy="80" r="1.3" /><circle cx="37" cy="82" r="1.2" />
+                    <circle cx="68" cy="68" r="1.3" /><circle cx="64" cy="70" r="1.2" /><circle cx="68" cy="74" r="1.3" />
+                    <circle cx="64" cy="76" r="1.2" /><circle cx="67" cy="80" r="1.3" /><circle cx="63" cy="82" r="1.2" />
+                  </g>
+                </g>
+                <!-- Crosshair Ticks -->
+                <line x1="110" y1="6" x2="110" y2="26" stroke-width="1.2" />
+                <line x1="110" y1="194" x2="110" y2="214" stroke-width="1.2" />
+                <line x1="6" y1="110" x2="26" y2="110" stroke-width="1.2" />
+                <line x1="194" y1="110" x2="214" y2="110" stroke-width="1.2" />
+              </svg>
+
+              <div class="w-full flex justify-between text-[10px] tracking-[0.22em] opacity-70 mt-2">
+                <span>AXIS: 360°</span>
+                <span>SIG: 1420.4 MHZ</span>
+              </div>
+
+              <!-- Custom Alien Pictogram Glyph Strip -->
+              <div class="w-full mt-5 pt-4 border-t border-xeno/25 flex items-center justify-around">
+                <!-- Glyph 01: Orbital Eye -->
+                <svg class="w-6 h-6 glyph-pulse" viewBox="0 0 32 32" fill="none" stroke="#00D4FF" stroke-width="1.3" style="animation-delay: 0s;">
+                  <path d="M3 16 Q16 4 29 16 Q16 28 3 16 Z" />
+                  <circle cx="16" cy="16" r="4" stroke="#00FFFF" />
+                  <line x1="16" y1="3" x2="16" y2="8" />
+                  <line x1="16" y1="24" x2="16" y2="29" />
+                </svg>
+                <!-- Glyph 02: Tri-Node Beacon -->
+                <svg class="w-6 h-6 glyph-pulse" viewBox="0 0 32 32" fill="none" stroke="#00D4FF" stroke-width="1.3" style="animation-delay: 0.6s;">
+                  <polygon points="16,4 28,25 4,25" />
+                  <circle cx="16" cy="18" r="3" stroke="#00FFFF" />
+                  <line x1="16" y1="4" x2="16" y2="15" />
+                </svg>
+                <!-- Glyph 03: Phase Gate -->
+                <svg class="w-6 h-6 glyph-pulse" viewBox="0 0 32 32" fill="none" stroke="#00D4FF" stroke-width="1.3" style="animation-delay: 1.2s;">
+                  <circle cx="16" cy="16" r="10" stroke-dasharray="6 3" />
+                  <line x1="4" y1="16" x2="28" y2="16" stroke="#00FFFF" />
+                  <path d="M10 10 L16 22 L22 10" />
+                </svg>
+                <!-- Glyph 04: Wave Rune -->
+                <svg class="w-6 h-6 glyph-pulse" viewBox="0 0 32 32" fill="none" stroke="#00D4FF" stroke-width="1.3" style="animation-delay: 1.8s;">
+                  <path d="M3 16 C8 6, 12 26, 16 16 C20 6, 24 26, 29 16" stroke="#00FFFF" />
+                  <circle cx="16" cy="16" r="2" fill="#00FFFF" />
+                  <line x1="6" y1="26" x2="26" y2="26" stroke-opacity="0.6" />
+                </svg>
+                <!-- Glyph 05: Star Core -->
+                <svg class="w-6 h-6 glyph-pulse" viewBox="0 0 32 32" fill="none" stroke="#00D4FF" stroke-width="1.3" style="animation-delay: 2.4s;">
+                  <polygon points="16,2 19,13 30,16 19,19 16,30 13,19 2,16 13,13" />
+                  <circle cx="16" cy="16" r="2.2" fill="#00FFFF" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Right Identity Placeholder Console -->
+            <div class="lg:col-span-7 alien-panel p-6 sm:p-10 flex flex-col justify-between">
+              <div>
+                <div class="flex justify-between items-center border-b border-xeno/30 pb-3 mb-6 text-[10px] tracking-[0.25em] opacity-80">
+                  <span>// PILOT_DOSSIER</span>
+                  <span>NODE: WHO</span>
+                </div>
+
+                <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-[0.22em] glow-text mb-6">
+                  WHO
+                </h2>
+
+                <div class="space-y-6 text-xs sm:text-sm tracking-[0.14em] leading-relaxed">
+                  <!-- Header -->
+                  <div class="border border-xeno/40 bg-xeno/5 p-4">
+                    <div class="font-display text-lg sm:text-xl font-bold glow-text tracking-[0.2em]">HUMAN.EXE</div>
+                    <div class="text-[11px] opacity-80 mt-1">[ ZOMBIE_OS // BUILD 1981 ]</div>
+                  </div>
+
+                  <!-- Subject Identification -->
+                  <div class="border border-xeno/25 p-4 bg-void/40">
+                    <div class="font-display text-xs font-bold glow-text mb-3 tracking-[0.2em]">// SUBJECT IDENTIFICATION</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+                      <div><span class="opacity-60">NAME:</span> SZYMON KARPIERZ</div>
+                      <div><span class="opacity-60">CODENAME:</span> ZOMBIE</div>
+                      <div><span class="opacity-60">ALIAS:</span> ZOMBIEKANAPA</div>
+                      <div><span class="opacity-60">SPECIES:</span> HOMO SAPIENS</div>
+                      <div><span class="opacity-60">CLASSIFICATION:</span> CREATIVE EXPERIMENTALIST</div>
+                      <div><span class="opacity-60">RUNTIME:</span> 45 YEARS</div>
+                      <div><span class="opacity-60">LOCATION:</span> SZCZECIN, POLAND</div>
+                      <div><span class="opacity-60">ORIGIN:</span> ANALOG WORLD</div>
+                      <div><span class="opacity-60">CURRENT_ENV:</span> DIGITAL CHAOS</div>
+                      <div><span class="opacity-60">STATUS:</span> ALIVE &amp; EXPERIMENTING</div>
+                    </div>
+                  </div>
+
+                  <!-- Installed Skills & Active Processes -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="border border-xeno/25 p-4 bg-void/40">
+                      <div class="font-display text-xs font-bold glow-text mb-2.5 tracking-[0.2em]">// INSTALLED SKILLS</div>
+                      <ul class="space-y-1 text-[11px] opacity-85 list-disc list-inside">
+                        <li>MUSIC PRODUCTION &amp; COMPOSITION</li>
+                        <li>SOUND DESIGN &amp; AUDIO ENGINEERING</li>
+                        <li>RADIO BROADCASTING &amp; STORYTELLING</li>
+                        <li>MULTIMEDIA &amp; VIDEO PRODUCTION</li>
+                        <li>SAMPLING &amp; ELECTRONIC MUSIC</li>
+                        <li>CREATIVE TECHNOLOGY</li>
+                        <li>AI-ASSISTED PROTOTYPING</li>
+                        <li>HUMAN-MACHINE COLLABORATION</li>
+                      </ul>
+                    </div>
+
+                    <div class="border border-xeno/25 p-4 bg-void/40">
+                      <div class="font-display text-xs font-bold glow-text mb-2.5 tracking-[0.2em]">// ACTIVE PROCESSES</div>
+                      <ul class="space-y-1 text-[11px] opacity-85 list-disc list-inside">
+                        <li>EXPLORING GENERATIVE ARTIFICIAL INTELLIGENCE</li>
+                        <li>BUILDING EXPERIMENTAL WEB APPLICATIONS</li>
+                        <li>DEVELOPING AI-ASSISTED RADIO SYSTEMS</li>
+                        <li>DESIGNING ACCESSIBLE COMMUNITY TOOLS</li>
+                        <li>CONNECTING SCIENCE, TECHNOLOGY &amp; ART</li>
+                        <li>LEARNING BY BUILDING, BREAKING &amp; REBUILDING</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <!-- Recent Deployments -->
+                  <div class="border border-xeno/25 p-4 bg-void/40">
+                    <div class="font-display text-xs font-bold glow-text mb-3 tracking-[0.2em]">// RECENT DEPLOYMENTS</div>
+                    <div class="space-y-3 text-[11px]">
+                      <div>
+                        <div class="font-bold text-cyanGlow">01. ZOMBIE DEMO HUB</div>
+                        <div class="opacity-75">Experimental applications, creative tools &amp; AI prototypes.</div>
+                        <a href="https://zombie-demo.ai.studio/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">HTTPS://ZOMBIE-DEMO.AI.STUDIO/ ↗</a>
+                      </div>
+                      <div>
+                        <div class="font-bold text-cyanGlow">02. EMOS SZCZECIN</div>
+                        <div class="opacity-75">Community-oriented emergency mapping experiment.</div>
+                        <a href="https://szczecinemos.ai.studio/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">HTTPS://SZCZECINEMOS.AI.STUDIO/ ↗</a>
+                      </div>
+                      <div>
+                        <div class="font-bold text-cyanGlow">03. AI AMBIENT RADIO</div>
+                        <div class="opacity-75">Experimental AI-assisted radio and audio automation project.</div>
+                        <a href="https://ambient-radio.ai.studio/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">HTTPS://AMBIENT-RADIO.AI.STUDIO/ ↗</a>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Bio Log -->
+                  <div class="border border-xeno/25 p-4 bg-void/40 space-y-2.5 text-[11px] sm:text-xs normal-case tracking-[0.06em] opacity-90">
+                    <div class="font-display text-xs font-bold glow-text mb-2 tracking-[0.2em] uppercase">// BIO.LOG</div>
+                    <p>Hello, World.</p>
+                    <p>I'm Zombie.</p>
+                    <p>Born analog. Evolving digitally.</p>
+                    <p>I've spent a substantial part of my existence manipulating frequencies, sampling records, designing soundscapes, and convincing electronic equipment to produce something resembling music.</p>
+                    <p>Then artificial intelligence entered the laboratory.</p>
+                    <p>Naturally, I started experimenting.</p>
+                    <p>Today, I'm exploring the strange territory where human imagination meets machine intelligence.</p>
+                    <p>I'm a sound designer, music producer, multimedia creator, and self-directed technology explorer.</p>
+                    <p>Not a software engineer pretending to know everything. Just a relentlessly curious human discovering what becomes possible when decades of creative experience meet powerful new tools.</p>
+                    <p>I build experimental applications, investigate emerging technologies, explore automated broadcasting, and occasionally convince machines to do something genuinely useful for actual human beings.</p>
+                    <p>Some experiments become functional tools.</p>
+                    <p>Others become music, stories, or fascinating failures.</p>
+                    <p>All of them teach me something.</p>
+                    <p>No technological enlightenment for sale.</p>
+                    <p>No artificial guru persona.</p>
+                    <p>Just curiosity, experimentation, and an ongoing attempt to understand this increasingly strange universe.</p>
+                  </div>
+
+                  <!-- Personal Config & Known Issues -->
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="border border-xeno/25 p-4 bg-void/40 text-[10px] space-y-1">
+                      <div class="font-display text-xs font-bold glow-text mb-2 tracking-[0.2em]">// PERSONAL CONFIGURATION</div>
+                      <div><span class="opacity-60">curiosity:</span> UNRESTRICTED</div>
+                      <div><span class="opacity-60">creativity:</span> ALWAYS ON</div>
+                      <div><span class="opacity-60">scientific_skepticism:</span> ENABLED</div>
+                      <div><span class="opacity-60">technical_knowledge:</span> CONSTANTLY UPDATING</div>
+                      <div><span class="opacity-60">imagination:</span> HIGH</div>
+                      <div><span class="opacity-60">perfectionism:</span> DEPRECATED</div>
+                      <div><span class="opacity-60">corporate_bullshit_tolerance:</span> LOW</div>
+                      <div><span class="opacity-60">sense_of_humor:</span> DARK / FUNCTIONAL</div>
+                      <div><span class="opacity-60">authority:</span> QUESTIONABLE</div>
+                      <div><span class="opacity-60">failure:</span> ACCEPTABLE</div>
+                      <div><span class="opacity-60">experimentation:</span> MANDATORY</div>
+                      <div><span class="opacity-60">humanity:</span> NON-NEGOTIABLE</div>
+                      <div><span class="opacity-60">future_outlook:</span> CAUTIOUSLY OPTIMISTIC</div>
+                    </div>
+
+                    <div class="border border-xeno/25 p-4 bg-void/40 text-[10px] space-y-1">
+                      <div class="font-display text-xs font-bold glow-text mb-2 tracking-[0.2em]">// KNOWN SYSTEM ISSUES</div>
+                      <ul class="space-y-1 list-disc list-inside opacity-85">
+                        <li>TOO MANY IDEAS</li>
+                        <li>NOT ENOUGH RAM</li>
+                        <li>OCCASIONAL EXISTENTIAL QUESTIONS</li>
+                        <li>UNEXPECTED CREATIVE OUTPUT</li>
+                        <li>CHRONIC CURIOSITY</li>
+                        <li>INCOMPATIBLE WITH INTELLECTUAL STAGNATION</li>
+                      </ul>
+                    </div>
+                  </div>
+
+                  <!-- System Philosophy & Final Transmission -->
+                  <div class="border border-xeno/40 bg-xeno/5 p-4 text-[11px] space-y-3">
+                    <div>
+                      <div class="font-display text-xs font-bold glow-text mb-1 tracking-[0.2em]">// SYSTEM PHILOSOPHY</div>
+                      <p class="italic normal-case opacity-90">"I don't necessarily know how to build everything. But I'm exceptionally interested in finding out."</p>
+                    </div>
+                    <div class="border-t border-xeno/25 pt-3">
+                      <div class="font-display text-xs font-bold glow-text mb-1 tracking-[0.2em]">// FINAL TRANSMISSION</div>
+                      <p class="normal-case opacity-85">Stay curious. Question everything. Make something interesting.</p>
+                      <div class="mt-2 font-bold glow-text">STATUS: WORK IN PROGRESS. BY DESIGN.</div>
+                      <div class="text-[10px] opacity-80">[ ZOMBIE_OS IS STILL RUNNING ]</div>
+                      <div class="text-[9px] opacity-55 mt-1">[BIO TEXT GENERATED BY NOVA AI]</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-8 pt-4 border-t border-xeno/30 flex justify-between text-[10px] tracking-[0.22em] opacity-70">
+                <span>STATUS: ONLINE</span>
+                <span>SLOT: 01 / 03</span>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- ── TAB 02: WHAT (14 Neural Relay Links) ── -->
+        <section id="tab-what" class="tab-panel">
+          <div class="alien-panel p-5 sm:p-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-xeno/30 pb-4 mb-6 gap-2">
+              <h2 class="font-display text-xl sm:text-2xl font-bold tracking-[0.25em] glow-text">
+                WHAT // RELAY ARRAY [14]
+              </h2>
+              <span class="text-[10px] tracking-[0.22em] opacity-75">
+                ENGAGE NODE TO JUMP &gt;&gt;
+              </span>
+            </div>
+
+            <!-- 3x5 Balanced Responsive Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <!-- 01 -->
+              <a href="https://www.youtube.com/@zombiekanapa" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[01] VIDEO</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">YOUTUBE</div>
+                <div class="text-[10px] opacity-65 truncate">YOUTUBE.COM/@ZOMBIEKANAPA</div>
+              </a>
+              <!-- 02 -->
+              <a href="https://zombiekanapa.artstation.com/" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[02] VISUAL</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">ARTSTATION</div>
+                <div class="text-[10px] opacity-65 truncate">ZOMBIEKANAPA.ARTSTATION.COM</div>
+              </a>
+              <!-- 03 -->
+              <a href="https://twitter.com/ZKanapa" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[03] COMMS</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">X / TWITTER</div>
+                <div class="text-[10px] opacity-65 truncate">TWITTER.COM/ZKANAPA</div>
+              </a>
+              <!-- 04 -->
+              <a href="https://huggingface.co/zombiekanapa" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[04] AI_CORE</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">HUGGING FACE</div>
+                <div class="text-[10px] opacity-65 truncate">HUGGINGFACE.CO/ZOMBIEKANAPA</div>
+              </a>
+              <!-- 05 -->
+              <a href="https://www.instagram.com/kanapazombie/" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[05] VISUAL</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">INSTAGRAM</div>
+                <div class="text-[10px] opacity-65 truncate">INSTAGRAM.COM/KANAPAZOMBIE</div>
+              </a>
+              <!-- 06 -->
+              <a href="https://github.com/KanapaZombie" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[06] CODE</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">GITHUB</div>
+                <div class="text-[10px] opacity-65 truncate">GITHUB.COM/KANAPAZOMBIE</div>
+              </a>
+              <!-- 07 -->
+              <a href="https://www.kaggle.com/szymonkarpierz" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[07] DATA</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">KAGGLE</div>
+                <div class="text-[10px] opacity-65 truncate">KAGGLE.COM/SZYMONKARPIERZ</div>
+              </a>
+              <!-- 08 -->
+              <a href="https://dev.azure.com/zombiednb/" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[08] DEVOPS</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">AZURE DEVOPS</div>
+                <div class="text-[10px] opacity-65 truncate">DEV.AZURE.COM/ZOMBIEDNB</div>
+              </a>
+              <!-- 09 -->
+              <a href="https://dev.to/zombiekanapa" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[09] LOGS</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">DEV.TO</div>
+                <div class="text-[10px] opacity-65 truncate">DEV.TO/ZOMBIEKANAPA</div>
+              </a>
+              <!-- 10 -->
+              <a href="https://civitai.com/user/zombiekanapa" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[10] AI_ART</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">CIVITAI</div>
+                <div class="text-[10px] opacity-65 truncate">CIVITAI.COM/USER/ZOMBIEKANAPA</div>
+              </a>
+              <!-- 11 -->
+              <a href="https://wandb.ai/zombiekanapa" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[11] ML_OPS</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">WEIGHTS &amp; BIASES</div>
+                <div class="text-[10px] opacity-65 truncate">WANDB.AI/ZOMBIEKANAPA</div>
+              </a>
+              <!-- 12 -->
+              <a href="https://openart.ai/@zombiekanapa" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[12] GEN_ART</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">OPENART</div>
+                <div class="text-[10px] opacity-65 truncate">OPENART.AI/@ZOMBIEKANAPA</div>
+              </a>
+              <!-- 13 -->
+              <a href="https://www.tiktok.com/@zombiekanapa" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[13] VIDEO</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">TIKTOK</div>
+                <div class="text-[10px] opacity-65 truncate">TIKTOK.COM/@ZOMBIEKANAPA</div>
+              </a>
+              <!-- 14 -->
+              <a href="https://deepai.org/profile/szymon-karpierz-szn" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex flex-col justify-between min-h-[96px]">
+                <div class="flex justify-between text-[10px] tracking-[0.2em] opacity-70"><span>[14] AI_LAB</span><span>↗</span></div>
+                <div class="font-display text-sm font-bold tracking-[0.18em] glow-text mt-2">DEEPAI</div>
+                <div class="text-[10px] opacity-65 truncate">DEEPAI.ORG/PROFILE/SZYMON-KARPIERZ-SZN</div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── TAB 03: WHERE (Sector Coordinates) ── -->
+        <section id="tab-where" class="tab-panel">
+          <div class="alien-panel p-6 sm:p-10">
+            <div class="flex justify-between items-center border-b border-xeno/30 pb-3 mb-6 text-[10px] tracking-[0.25em] opacity-80">
+              <span>// SECTOR_COORDINATES</span>
+              <span>NODE: WHERE</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+              <div class="space-y-4">
+                <h2 class="font-display text-2xl sm:text-4xl font-bold tracking-[0.22em] glow-text mb-4">
+                  WHERE
+                </h2>
+
+                <div class="xeno-card p-4">
+                  <div class="text-[10px] tracking-[0.2em] opacity-70 mb-1">DIRECT_EMAIL</div>
+                  <div class="text-xs sm:text-sm font-bold tracking-wider glow-text break-all">
+                    SZYMON.KARPIERZ.SZN@GMAIL.COM
+                  </div>
+                  <button id="copy-email-btn" class="mt-3 px-3 py-1.5 text-[10px] tracking-[0.2em] border border-xeno/60 bg-xeno/10 hover:bg-xeno hover:text-void transition cursor-pointer">
+                    COPY_ADDRESS
+                  </button>
+                </div>
+
+                <a href="https://facebook.com/szymonkarpierz" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex items-center justify-between">
+                  <div>
+                    <div class="text-[10px] tracking-[0.2em] opacity-70 mb-1">FACEBOOK</div>
+                    <div class="text-xs sm:text-sm font-bold tracking-wider glow-text break-all">FACEBOOK.COM/SZYMONKARPIERZ</div>
+                  </div>
+                  <span class="text-sm ml-2">↗</span>
+                </a>
+
+                <a href="https://www.instagram.com/kanapazombie/" target="_blank" rel="noopener noreferrer" class="xeno-card p-4 flex items-center justify-between">
+                  <div>
+                    <div class="text-[10px] tracking-[0.2em] opacity-70 mb-1">INSTAGRAM</div>
+                    <div class="text-xs sm:text-sm font-bold tracking-wider glow-text break-all">INSTAGRAM.COM/KANAPAZOMBIE</div>
+                  </div>
+                  <span class="text-sm ml-2">↗</span>
+                </a>
+
+                <div id="status-msg" class="hidden border border-cyanGlow bg-xeno/20 p-3 text-[11px] font-bold tracking-[0.2em] glow-text">
+                  COORDINATES COPIED TO CLIPBOARD
+                </div>
+              </div>
+
+              <!-- Decorative Alien Radar Scope -->
+              <div class="flex items-center justify-center">
+                <svg class="w-48 h-48 sm:w-56 sm:h-56" viewBox="0 0 200 200" fill="none" stroke="#00D4FF">
+                  <circle cx="100" cy="100" r="88" stroke-width="1" stroke-opacity="0.35" />
+                  <circle cx="100" cy="100" r="62" stroke-width="1" stroke-dasharray="6 6" stroke-opacity="0.55" class="spin-cw" />
+                  <circle cx="100" cy="100" r="34" stroke-width="1" stroke-opacity="0.7" />
+                  <line x1="12" y1="100" x2="188" y2="100" stroke-opacity="0.35" />
+                  <line x1="100" y1="12" x2="100" y2="188" stroke-opacity="0.35" />
+                  <path d="M100 100 L158 42" stroke="#00FFFF" stroke-width="1.8" class="spin-cw" />
+                  <circle cx="100" cy="100" r="4" fill="#00FFFF" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Bottom Cockpit Status Bar -->
+    <footer class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] tracking-[0.22em] opacity-75 border-t border-xeno/25 pt-4">
+      <div>© 2026 ZOMBIEKANAPA // XENO-HELM</div>
+      <div>UI: #000000 + #00D4FF // NEURAL_LINK: ACTIVE</div>
+    </footer>
+  </div>
+
+  <!-- Interactive Spaceship Helm Script -->
+  <script>
+    // 1. Tab Switching Logic
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        tabButtons.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle('active', panel.id === `tab-${target}`);
+        });
+      });
+    });
+
+    // 2. Live Pitch / Yaw Tracking from Pointer Movement
+    const yawEl = document.getElementById('helm-yaw');
+    const pitchEl = document.getElementById('helm-pitch');
+    let pointerX = 0.5;
+    let pointerY = 0.5;
+
+    window.addEventListener('mousemove', (e) => {
+      pointerX = e.clientX / window.innerWidth;
+      pointerY = e.clientY / window.innerHeight;
+      if (yawEl && pitchEl) {
+        const yaw = ((pointerX - 0.5) * 180).toFixed(1).padStart(5, '0');
+        const pitch = ((pointerY - 0.5) * -90).toFixed(1).padStart(5, '0');
+        yawEl.textContent = `YAW: ${yaw}°`;
+        pitchEl.textContent = `PCH: ${pitch}°`;
+      }
+    });
+
+    // Copy Email Button (document.execCommand fallback)
+    const copyBtn = document.getElementById('copy-email-btn');
+    const statusMsg = document.getElementById('status-msg');
+    if (copyBtn && statusMsg) {
+      copyBtn.addEventListener('click', () => {
+        const tempInput = document.createElement('input');
+        tempInput.value = 'szymon.karpierz.szn@gmail.com';
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        statusMsg.classList.remove('hidden');
+        setTimeout(() => {
+          statusMsg.classList.add('hidden');
+        }, 2500);
+      });
+    }
+
+    // ── 8-Bit Kraftwerk / Amiga SAY Style TTS Vocoder ──
+    const ttsBtn = document.getElementById('tts-toggle-btn');
+    let audioCtx = null;
+    let carrierOsc = null;
+    let carrierGain = null;
+    let isSpeaking = false;
+
+    function startVocoderDrone() {
+      try {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) return;
+        audioCtx = new AudioContext();
+        carrierOsc = audioCtx.createOscillator();
+        carrierGain = audioCtx.createGain();
+        // Low sawtooth drone reminiscent of Kraftwerk / vintage vocoder carrier
+        carrierOsc.type = 'sawtooth';
+        carrierOsc.frequency.setValueAtTime(65.41, audioCtx.currentTime); // C2
+        carrierGain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+        carrierOsc.connect(carrierGain);
+        carrierGain.connect(audioCtx.destination);
+        carrierOsc.start();
+      } catch (e) {
+        // Silently ignore if audio context is blocked
+      }
+    }
+
+    function stopVocoderDrone() {
+      if (carrierOsc) {
+        try { carrierOsc.stop(); } catch (e) {}
+        carrierOsc = null;
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch (e) {}
+        audioCtx = null;
+      }
+    }
+
+    if (ttsBtn && 'speechSynthesis' in window) {
+      ttsBtn.addEventListener('click', () => {
+        if (isSpeaking) {
+          window.speechSynthesis.cancel();
+          stopVocoderDrone();
+          isSpeaking = false;
+          ttsBtn.textContent = '[▶] TTS.VOCODER';
+          return;
+        }
+
+        const activePanel = document.querySelector('.tab-panel.active');
+        if (!activePanel) return;
+
+        // Clean text from the active tab
+        const textToRead = activePanel.innerText
+          .replace(/\s+/g, ' ')
+          .replace(/[↗⟁⟐]/g, '')
+          .trim()
+          .slice(0, 1200); // Keep readout snappy
+
+        const utter = new SpeechSynthesisUtterance(textToRead);
+        // Classic Amiga SAY / Kraftwerk robotic tuning
+        utter.pitch = 0.25;
+        utter.rate = 0.85;
+        utter.volume = 0.95;
+
+        const voices = window.speechSynthesis.getVoices();
+        const robotVoice = voices.find((v) => /en/i.test(v.lang)) || voices[0];
+        if (robotVoice) utter.voice = robotVoice;
+
+        utter.onstart = () => {
+          isSpeaking = true;
+          ttsBtn.textContent = '[■] STOP.VOCODER';
+          startVocoderDrone();
+        };
+        utter.onend = utter.onerror = () => {
+          isSpeaking = false;
+          ttsBtn.textContent = '[▶] TTS.VOCODER';
+          stopVocoderDrone();
+        };
+
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    // 3. Ambient Spaceship Helm Canvas (Spinwaves, Particle Waves, Ripples & Alien Geometry)
+    const canvas = document.getElementById('helm-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+    let waveParticles = [];
+    let ripples = [];
+    let glyphs = [];
+    let time = 0;
+
+    const ALIEN_GLYPHS = ['⟁', '⟐', '⟠', '⟡', '◬', '◈', '◎', '⌖', '⎔', '⌬', '⌭', '⍉', '⍙', '⍦', '⏣', '⏥', '⏧', '⏢', '⎊', '⎋'];
+
+    function resizeHelmCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function initStars() {
+      stars = Array.from({ length: 64 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 0.28,
+        vy: (Math.random() - 0.5) * 0.28,
+        r: Math.random() * 1.8 + 0.5,
+      }));
+
+      // Particle wave lattice along the bottom & upper horizon
+      waveParticles = [];
+      const count = 90;
+      for (let i = 0; i < count; i++) {
+        waveParticles.push({
+          t: i / (count - 1),
+          phase: i * 0.22,
+          amp: 26 + (i % 5) * 7,
+          size: (i % 3 === 0) ? 2.2 : 1.2,
+          band: i % 2 === 0 ? 0.84 : 0.14,
+        });
+      }
+
+      // Concentric expanding sonar/warp ripples
+      ripples = Array.from({ length: 4 }, (_, idx) => ({
+        progress: idx * 0.25,
+        speed: 0.0022 + idx * 0.0004,
+      }));
+
+      // Floating alien symbols filling empty perimeter spaces
+      glyphs = Array.from({ length: 24 }, (_, idx) => {
+        const isLeft = idx % 2 === 0;
+        return {
+          char: ALIEN_GLYPHS[idx % ALIEN_GLYPHS.length],
+          x: isLeft ? Math.random() * (canvas.width * 0.18) : canvas.width - Math.random() * (canvas.width * 0.18),
+          y: Math.random() * canvas.height,
+          vy: (Math.random() - 0.5) * 0.18,
+          phase: Math.random() * Math.PI * 2,
+          size: 13 + (idx % 4) * 5,
+        };
+      });
+    }
+
+    function drawHelmHUD() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      time += 0.018;
+
+      const cx = canvas.width * 0.5 + (pointerX - 0.5) * 26;
+      const cy = canvas.height * 0.5 + (pointerY - 0.5) * 18;
+      const baseR = Math.min(canvas.width, canvas.height) * 0.44;
+
+      // ── Expanding Concentric Warp Ripples ──
+      ripples.forEach((rp) => {
+        rp.progress += rp.speed;
+        if (rp.progress > 1) rp.progress = 0;
+        const r = rp.progress * Math.max(canvas.width, canvas.height) * 0.65;
+        const alpha = (1 - rp.progress) * 0.14;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(0, 224, 255, ${alpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // ── Rotating Hexagonal Alien Geometry Lattice ──
+      [baseR * 0.6, baseR * 1.25].forEach((hexR, hIdx) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(time * (hIdx === 0 ? 0.06 : -0.04));
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI / 3) * i;
+          const hx = Math.cos(a) * hexR;
+          const hy = Math.sin(a) * hexR;
+          if (i === 0) ctx.moveTo(hx, hy);
+          else ctx.lineTo(hx, hy);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = hIdx === 0 ? 'rgba(0, 212, 255, 0.09)' : 'rgba(0, 255, 255, 0.06)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([8, 12]);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      // ── Lissajous Harmonic Curve Orbiting the Center ──
+      ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const t = (i / 180) * Math.PI * 2;
+        const lx = cx + Math.sin(3 * t + time * 0.45) * (baseR * 0.72);
+        const ly = cy + Math.sin(2 * t - time * 0.35) * (baseR * 0.42);
+        if (i === 0) ctx.moveTo(lx, ly);
+        else ctx.lineTo(lx, ly);
+      }
+      ctx.strokeStyle = 'rgba(0, 255, 255, 0.09)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Subtle glowing orbital cockpit arcs framing the left & right edges
+      ctx.strokeStyle = 'rgba(0, 212, 255, 0.16)';
+      ctx.lineWidth = 1.2;
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR, -0.55, 0.55);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR, Math.PI - 0.55, Math.PI + 0.55);
+      ctx.stroke();
+
+      // ── Vertical Side Oscilloscope Rails (left & right empty margins) ──
+      [canvas.width * 0.045, canvas.width * 0.955].forEach((rx, rIdx) => {
+        ctx.beginPath();
+        for (let y = 40; y <= canvas.height - 40; y += 16) {
+          const ny = y / canvas.height;
+          const ox = rx + Math.sin(ny * 22 + time * (rIdx === 0 ? 1.8 : -1.6)) * 12 +
+            Math.cos(ny * 11 - time * 1.1) * 5;
+          if (y === 40) ctx.moveTo(ox, y);
+          else ctx.lineTo(ox, y);
+        }
+        ctx.strokeStyle = 'rgba(0, 212, 255, 0.15)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // ── Rotating Spinwave Rings (modulated radial sine waves) ──
+      const ringConfigs = [
+        { r: baseR * 0.78, freq: 8, amp: 14, speed: 0.9, rot: time * 0.18, alpha: 0.18 },
+        { r: baseR * 0.94, freq: 12, amp: 10, speed: -1.3, rot: -time * 0.12, alpha: 0.13 },
+        { r: baseR * 1.12, freq: 6, amp: 18, speed: 0.65, rot: time * 0.07, alpha: 0.09 },
+      ];
+
+      ringConfigs.forEach((cfg) => {
+        ctx.beginPath();
+        const steps = 180;
+        for (let i = 0; i <= steps; i++) {
+          const a = (i / steps) * Math.PI * 2;
+          const wave = Math.sin(a * cfg.freq + time * cfg.speed) * cfg.amp;
+          const r = cfg.r + wave;
+          const x = cx + Math.cos(a + cfg.rot) * r;
+          const y = cy + Math.sin(a + cfg.rot) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = `rgba(0, 224, 255, ${cfg.alpha})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      // ── Flowing Particle Waves (upper & lower harmonic ribbons) ──
+      [0.14, 0.84].forEach((band, bIdx) => {
+        ctx.beginPath();
+        const yBase = canvas.height * band;
+        for (let x = 0; x <= canvas.width; x += 24) {
+          const nx = x / canvas.width;
+          const y =
+            yBase +
+            Math.sin(nx * 10 + time * (bIdx === 0 ? 1.1 : -1.25)) * 22 +
+            Math.cos(nx * 18 - time * 0.8) * 9;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(0, 212, 255, 0.15)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      });
+
+      waveParticles.forEach((p) => {
+        const x = p.t * canvas.width;
+        const dir = p.band < 0.5 ? 1.1 : -1.25;
+        const y =
+          canvas.height * p.band +
+          Math.sin(p.t * 10 + time * dir) * 22 +
+          Math.cos(p.t * 18 - time * 0.8) * 9 +
+          Math.sin(time * 2 + p.phase) * 6;
+        ctx.fillStyle = 'rgba(0, 255, 255, 0.55)';
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // ── Floating Alien Rune Symbols along the Perimeter ──
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      glyphs.forEach((g) => {
+        g.y += g.vy;
+        if (g.y < -20) g.y = canvas.height + 20;
+        if (g.y > canvas.height + 20) g.y = -20;
+        const alpha = 0.18 + Math.sin(time * 1.4 + g.phase) * 0.12;
+        ctx.font = `${g.size}px "Share Tech Mono", monospace`;
+        ctx.fillStyle = `rgba(0, 224, 255, ${alpha})`;
+        ctx.fillText(g.char, g.x, g.y);
+      });
+
+      // Subtle drifting star/telemetry motes
+      ctx.fillStyle = 'rgba(0, 255, 255, 0.42)';
+      stars.forEach((s) => {
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.x < 0) s.x = canvas.width;
+        if (s.x > canvas.width) s.x = 0;
+        if (s.y < 0) s.y = canvas.height;
+        if (s.y > canvas.height) s.y = 0;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(drawHelmHUD);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeHelmCanvas();
+      initStars();
+    });
+
+    window.onload = function () {
+      resizeHelmCanvas();
+      initStars();
+      drawHelmHUD();
+    };
+  </script>
+</body>
+</html>

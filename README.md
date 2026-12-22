@@ -1,2 +1,9 @@
-# kanapazombie.github.io
-This is GH landing page of this profile
+
+## THIS IS ANOTHER COLOR VARIANT OF LANDING PAGE ##
+
+**bonus: TTS vocoder**
+
+// more info soon! //
+
+_____________________
+
